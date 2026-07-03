@@ -1,0 +1,140 @@
+{
+  "name": "n8n ai email summariser",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "dba40068-147a-4280-a83c-b30b32e6ec1b",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 5,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "f06fe9f9-a1d4-494e-af90-82fab96d695f",
+      "name": "Get many messages",
+      "webhookId": "9651c372-e198-493a-b13e-14807031f633",
+      "alwaysOutputData": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "BO9JUngzId6gy6tZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "include": "specifiedFields",
+        "fieldsToInclude": "id, snippet, To, From, Subject",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        368,
+        0
+      ],
+      "id": "0de74b45-ec71-41f3-be06-771cc5a51d04",
+      "name": "Aggregate",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an email assistant.\n\nAnalyze the email summary provided below.\n\nExtract:\n\n1. Important points.\n2. Action items.\n3. Person responsible.\n4. Deadline if available.\n5. Priority (High/Medium/Low).\n\nReturn ONLY valid JSON.\n\n{\n  \"summary_of_emails\": [\n    \"\"\n  ],\n  \"actions\":[\n    {\n      \"name\":\"\",\n      \"action\":\"\",\n      \"deadline\":\"\",\n      \"priority\":\"\"\n    }\n  ]\n}\n\nEMAILS:\n\n{{ JSON.stringify($json.data) }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        0
+      ],
+      "id": "8d01f116-6a95-4571-9096-f6bd8f6708d0",
+      "name": "Message a model1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3gor4XWvni553KOZ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "9f8ccf01-f8f5-4266-b19e-1263b84150c5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3d0c1561c2a4098f4501a54bb2383976d5a7aa3c3d0cc02a779825c08262df16"
+  },
+  "nodeGroups": [],
+  "id": "JXUx7PkeAV2Ii6XJ",
+  "tags": []
+}
